@@ -1,14 +1,15 @@
+import fs from "node:fs/promises";
 import cloudinary from "../utils/cloudinary.js";
 
 // Original upload function
 export const mediaUpload = async (req, res) => {
+  const file = req.file;
+
+  if (!file) {
+    return res.status(400).json({ error: "No file uploaded" });
+  }
+
   try {
-    const file = req.file;
-
-    if (!file) {
-      return res.status(400).json({ error: "No file uploaded" });
-    }
-
     const uploadResult = await cloudinary.uploader.upload(file.path, {
       folder: "uploads",
     });
@@ -29,6 +30,10 @@ export const mediaUpload = async (req, res) => {
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: e.message, success: false });
+  } finally {
+    // Cloudinary has the file now; drop the temporary copy so it does not
+    // pile up on the server.
+    await fs.unlink(file.path).catch(() => {});
   }
 };
 
