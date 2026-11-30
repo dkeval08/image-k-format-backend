@@ -1,5 +1,23 @@
 import fs from "node:fs/promises";
-import cloudinary, { uploadImage } from "../utils/cloudinary.js";
+import cloudinary, {
+  createUploadSignature,
+  uploadImage,
+} from "../utils/cloudinary.js";
+
+// Hand the browser a short-lived signature so it can upload straight to
+// Cloudinary instead of sending the whole image through this server.
+export const mediaSignature = (req, res) => {
+  try {
+    res.set("Cache-Control", "no-store");
+    return res.status(200).json({
+      success: true,
+      ...createUploadSignature(),
+    });
+  } catch (e) {
+    console.error(e);
+    return res.status(500).json({ success: false, error: e.message });
+  }
+};
 
 // Original upload function
 export const mediaUpload = async (req, res) => {
