@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import cloudinary from "../utils/cloudinary.js";
+import cloudinary, { uploadImage } from "../utils/cloudinary.js";
 
 // Original upload function
 export const mediaUpload = async (req, res) => {
@@ -10,11 +10,10 @@ export const mediaUpload = async (req, res) => {
   }
 
   try {
-    const uploadResult = await cloudinary.uploader.upload(file.path, {
-      folder: "uploads",
+    const uploadResult = await uploadImage(file.path, {
+      filename: file.originalname,
+      mimeType: file.mimetype,
     });
-
-    console.log("Cloudinary Upload Result:", uploadResult);
 
     return res.status(200).json({
       success: true,
